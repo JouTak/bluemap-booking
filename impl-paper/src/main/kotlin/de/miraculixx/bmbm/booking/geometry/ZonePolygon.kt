@@ -75,7 +75,7 @@ object ZonePolygon {
         return true
     }
 
-    private fun properlyIntersect(p1: Point2, p2: Point2, p3: Point2, p4: Point2): Boolean {
+    fun properlyIntersect(p1: Point2, p2: Point2, p3: Point2, p4: Point2): Boolean {
         val d1 = cross(p3, p4, p1)
         val d2 = cross(p3, p4, p2)
         val d3 = cross(p1, p2, p3)
