@@ -83,7 +83,7 @@ object ZoneRenderer {
         return POIMarker.builder()
             .label(zone.name)
             .icon(icon.content, icon.width / 2, icon.height)
-            .position(banner.x + 0.5, banner.y.toDouble(), banner.z + 0.5)
+            .position(banner.x + 0.5, /*banner.y.toDouble()*/ 319.toDouble(), banner.z + 0.5)
             .detail(detailHtml(zone, 1))
             .build()
     }
@@ -113,7 +113,8 @@ object ZoneRenderer {
         val color = zone.color.color
         return ShapeMarker.builder()
             .label(zone.name)
-            .shape(Shape(points.map { Vector2d(it.x, it.z) }), zone.banners.maxOf { it.y } + 1f)
+            .depthTestEnabled(false)
+            .shape(Shape(points.map { Vector2d(it.x, it.z) }), 319f - zone.zoneInclusion() * 0.1f /*zone.banners.maxOf { it.y } + 1f*/)
             .fillColor(Color(color.red, color.green, color.blue, fillOpacity))
             .lineColor(Color(color.red, color.green, color.blue, lineOpacity))
             .lineWidth(lineWidth)
