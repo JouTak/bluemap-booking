@@ -5,7 +5,6 @@ import de.miraculixx.bmbm.booking.geometry.Point2
 import de.miraculixx.bmbm.booking.geometry.ZonePolygon
 import de.miraculixx.bmbm.utils.serializer.DyeColorSerializer
 import de.miraculixx.bmbm.utils.serializer.InstantSerializer
-import de.miraculixx.kpaper.extensions.console
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import org.bukkit.DyeColor
@@ -98,7 +97,6 @@ data class Zone(
             }
             if (zoneIncluded) zoneInclusion += 1
         }
-        console.sendMessage("zoneInclusion for zone $name with area ${area()} and ${banners.size} banners = $zoneInclusion")
     }
 
     fun bannerAt(pos: BannerPos): ZoneBanner? =
