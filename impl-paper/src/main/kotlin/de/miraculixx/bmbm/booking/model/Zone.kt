@@ -1,7 +1,11 @@
 package de.miraculixx.bmbm.booking.model
 
+import de.miraculixx.bmbm.booking.ZoneManager
+import de.miraculixx.bmbm.booking.geometry.Point2
+import de.miraculixx.bmbm.booking.geometry.ZonePolygon
 import de.miraculixx.bmbm.utils.serializer.DyeColorSerializer
 import de.miraculixx.bmbm.utils.serializer.InstantSerializer
+import de.miraculixx.kpaper.extensions.console
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import org.bukkit.DyeColor
@@ -35,8 +39,86 @@ data class Zone(
 ) {
     val color: DyeColor get() = banners.maxByOrNull { it.placedAt }?.dye ?: DyeColor.WHITE
 
+    private var zoneInclusion : Int = 0
+
+    fun area(): Double {
+        when (banners.size) {
+            0 -> return 0.0
+            1 -> return 1.0
+            else -> {
+                val vertexes : MutableList<Point2> = collectZoneVertexes(banners)
+                return ZonePolygon.area(vertexes)
+            }
+        }
+    }
+
+    fun collectZoneVertexes(banners: MutableList<ZoneBanner>): MutableList<Point2> {
+        val points = mutableListOf<Point2>()
+        if (banners.size == 2) {
+            points.add(Point2(banners[0].x.toDouble(), banners[0].z.toDouble()))
+            points.add(Point2(banners[0].x.toDouble(), banners[1].z.toDouble()))
+            points.add(Point2(banners[1].x.toDouble(), banners[1].z.toDouble()))
+            points.add(Point2(banners[1].x.toDouble(), banners[0].z.toDouble()))
+        }
+        else {
+            banners.forEach { banner ->
+                points.add(Point2(banner.x.toDouble(), banner.z.toDouble()))
+            }
+        }
+        return points
+    }
+
+    // Зона считается включенной в другую если все её точки находятся внутри или на границе
+    // большей зоны. Для проверки нужно попарно сравнить каждую сторону наружней зоны и
+    // каждую сторну внутренней зоны на оси X и Z
+
+    fun zoneInclusion(): Int = zoneInclusion
+
+    fun calculateZoneInclusion() {
+        zoneInclusion = 0
+        for (zone in ZoneManager.all()) {
+            if (zone == this || zone.area() > this.area()) continue
+            val innerZonePoints : MutableList<Point2> = collectZoneVertexes(zone.banners)
+            val outerZonePoints : MutableList<Point2> = collectZoneVertexes(this.banners)
+            var zoneIncluded = true
+            for (i in 0..<innerZonePoints.size-2) {
+                for (j in 0..<outerZonePoints.size-2) {
+                    val innerBanner1 = innerZonePoints[i]
+                    val innerBanner2 = innerZonePoints[i + 1]
+
+                    val outerBanner1 = outerZonePoints[j]
+                    val outerBanner2 = outerZonePoints[j + 1]
+
+                    if (ZonePolygon.properlyIntersect(
+                            innerBanner1,
+                            innerBanner2,
+                            outerBanner1,
+                            outerBanner2)) zoneIncluded = false
+                }
+            }
+            if (zoneIncluded) zoneInclusion += 1
+        }
+        console.sendMessage("zoneInclusion for zone $name with area ${area()} and ${banners.size} banners = $zoneInclusion")
+    }
+
     fun bannerAt(pos: BannerPos): ZoneBanner? =
         if (pos.world != world) null else banners.firstOrNull { it.x == pos.x && it.y == pos.y && it.z == pos.z }
+
+    fun center2d() : Point2? {
+       when (banners.size) {
+           0 -> return null
+           1 -> return Point2(banners.first().x.toDouble(), banners.first().z.toDouble())
+           else -> {
+               var centerX = 0
+               var centerZ = 0
+               banners.forEach { banner ->
+                   centerX += banner.x
+                   centerZ += banner.z
+               }
+               return Point2((centerX/banners.size).toDouble(), (centerZ/banners.size).toDouble())
+           }
+       }
+    }
 }
 
 @Serializable
