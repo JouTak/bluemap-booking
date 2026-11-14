@@ -135,12 +135,21 @@ object ZoneManager {
     }
 
     fun save() {
-        zones.sortBy { zone -> zone.area() }
-        zones.forEach { zone -> zone.calculateZoneInclusion() }
-        zones.sortBy { zone -> zone.zoneInclusion() }
+        val previousInclusion = zones.associate {
+            it.id to it.zoneInclusion()
+        }
+
+        zones.sortBy { it.area() }
+        zones.forEach { it.calculateZoneInclusion() }
+        zones.sortBy { it.zoneInclusion() }
+
         val file = storageFile()
         file.parentFile.mkdirs()
         file.writeText(json.encodeToString(ZoneStorage(zones = zones)))
+
+        zones
+            .filter { previousInclusion[it.id] != it.zoneInclusion() }
+            .forEach { ZoneRenderer.render(it) }
     }
 
     private fun storageFile() = File(PluginManager.dataFolder, "zones.json")

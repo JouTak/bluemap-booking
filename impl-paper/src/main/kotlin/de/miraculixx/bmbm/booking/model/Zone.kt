@@ -45,7 +45,7 @@ data class Zone(
             0 -> return 0.0
             1 -> return 1.0
             else -> {
-                val vertexes : MutableList<Point2> = collectZoneVertexes(banners)
+                val vertexes : List<Point2> = ZonePolygon.build(collectZoneVertexes(banners))
                 return ZonePolygon.area(vertexes)
             }
         }
@@ -76,23 +76,27 @@ data class Zone(
     fun calculateZoneInclusion() {
         zoneInclusion = 0
         for (zone in ZoneManager.all()) {
-            if (zone == this || zone.area() > this.area()) continue
+            if (zone == this || zone.area() > this.area() || zone.world != this.world) continue
             val innerZonePoints : MutableList<Point2> = collectZoneVertexes(zone.banners)
             val outerZonePoints : MutableList<Point2> = collectZoneVertexes(this.banners)
             var zoneIncluded = true
-            for (i in 0..<innerZonePoints.size-2) {
-                for (j in 0..<outerZonePoints.size-2) {
+
+
+            for (i in innerZonePoints.indices) {
+                for (j in outerZonePoints.indices) {
                     val innerBanner1 = innerZonePoints[i]
-                    val innerBanner2 = innerZonePoints[i + 1]
+                    val innerBanner2 = innerZonePoints[(i + 1) % innerZonePoints.size]
 
                     val outerBanner1 = outerZonePoints[j]
-                    val outerBanner2 = outerZonePoints[j + 1]
-
+                    val outerBanner2 = outerZonePoints[(j + 1) % outerZonePoints.size]
+                    val allPointsInside = innerZonePoints.all {
+                        ZonePolygon.containsPoint(outerZonePoints, it)
+                    }
                     if (ZonePolygon.properlyIntersect(
                             innerBanner1,
                             innerBanner2,
                             outerBanner1,
-                            outerBanner2)) zoneIncluded = false
+                            outerBanner2) || !allPointsInside) zoneIncluded = false
                 }
             }
             if (zoneIncluded) zoneInclusion += 1
