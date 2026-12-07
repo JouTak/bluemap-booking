@@ -139,9 +139,7 @@ object ZoneManager {
             it.id to it.zoneInclusion()
         }
 
-        zones.sortBy { it.area() }
         zones.forEach { it.calculateZoneInclusion() }
-        zones.sortBy { it.zoneInclusion() }
 
         val file = storageFile()
         file.parentFile.mkdirs()

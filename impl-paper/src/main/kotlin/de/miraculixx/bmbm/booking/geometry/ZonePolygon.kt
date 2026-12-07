@@ -122,7 +122,20 @@ object ZonePolygon {
         return insideByX && insideByZ
     }
 
-    fun properlyIntersect(p1: Point2, p2: Point2, p3: Point2, p4: Point2): Boolean {
+    fun containsShape(outer: List<Point2>, inner: List<Point2>): Boolean {
+        if (outer.size < 3 || inner.isEmpty()) return false
+        if (inner.any { !containsPoint(outer, it) }) return false
+        if (inner.size == 1) return true
+
+        return inner.indices.none { i ->
+            val a = inner[i]
+            val b = inner[(i + 1) % inner.size]
+            !containsPoint(outer, Point2((a.x + b.x) / 2, (a.z + b.z) / 2)) ||
+                outer.indices.any { j -> properlyIntersect(a, b, outer[j], outer[(j + 1) % outer.size]) }
+        }
+    }
+
+    private fun properlyIntersect(p1: Point2, p2: Point2, p3: Point2, p4: Point2): Boolean {
         val d1 = cross(p3, p4, p1)
         val d2 = cross(p3, p4, p2)
         val d3 = cross(p1, p2, p3)

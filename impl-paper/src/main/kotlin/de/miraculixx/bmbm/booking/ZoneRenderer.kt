@@ -8,7 +8,6 @@ import de.bluecolored.bluemap.api.markers.POIMarker
 import de.bluecolored.bluemap.api.markers.ShapeMarker
 import de.bluecolored.bluemap.api.math.Color
 import de.bluecolored.bluemap.api.math.Shape
-import de.miraculixx.bmbm.booking.geometry.Point2
 import de.miraculixx.bmbm.booking.geometry.ZonePolygon
 import de.miraculixx.bmbm.booking.model.Zone
 import de.miraculixx.bmbm.booking.model.ZoneType
@@ -26,8 +25,6 @@ import de.miraculixx.kpaper.localization.msg
 import org.bukkit.Bukkit
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 object ZoneRenderer {
@@ -83,7 +80,7 @@ object ZoneRenderer {
         return POIMarker.builder()
             .label(zone.name)
             .icon(icon.content, icon.width / 2, icon.height)
-            .position(banner.x + 0.5, /*banner.y.toDouble()*/ 319.toDouble(), banner.z + 0.5)
+            .position(banner.x + 0.5, 319.0, banner.z + 0.5)
             .detail(detailHtml(zone, 1))
             .build()
     }
@@ -95,26 +92,14 @@ object ZoneRenderer {
         val lineOpacity = config.getDouble("booking.style.$styleKey.line-opacity", 0.85).toFloat()
         val lineWidth = config.getInt("booking.style.$styleKey.line-width", 2)
 
-        val points: List<Point2>
-        val area: Int
-        if (zone.banners.size == 2) {
-            val (a, b) = zone.banners
-            val minX = min(a.x, b.x)
-            val maxX = max(a.x, b.x)
-            val minZ = min(a.z, b.z)
-            val maxZ = max(a.z, b.z)
-            points = ZonePolygon.rectangle(Point2(minX.toDouble(), minZ.toDouble()), Point2(maxX + 1.0, maxZ + 1.0))
-            area = (maxX - minX + 1) * (maxZ - minZ + 1)
-        } else {
-            points = ZonePolygon.build(zone.banners.sortedBy { it.placedAt }.map { Point2(it.x + 0.5, it.z + 0.5) })
-            area = ZonePolygon.area(points).roundToInt()
-        }
+        val points = zone.outline()
+        val area = ZonePolygon.area(points).roundToInt()
 
         val color = zone.color.color
         return ShapeMarker.builder()
             .label(zone.name)
             .depthTestEnabled(false)
-            .shape(Shape(points.map { Vector2d(it.x, it.z) }), 319f - zone.zoneInclusion() * 0.1f /*zone.banners.maxOf { it.y } + 1f*/)
+            .shape(Shape(points.map { Vector2d(it.x, it.z) }), 319f - zone.zoneInclusion() * 0.1f)
             .fillColor(Color(color.red, color.green, color.blue, fillOpacity))
             .lineColor(Color(color.red, color.green, color.blue, lineOpacity))
             .lineWidth(lineWidth)
