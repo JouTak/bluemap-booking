@@ -45,10 +45,10 @@ object BookingAPI {
 }
 
 class ZoneChangedEvent(val zone: ZoneSnapshot, val deleted: Boolean) : Event() {
-    override fun getHandlers(): HandlerList = handlers
+    override fun getHandlers(): HandlerList = HANDLER_LIST
 
     companion object {
-        private val handlers = HandlerList()
-        @JvmStatic fun getHandlerList(): HandlerList = handlers
+        private val HANDLER_LIST = HandlerList()
+        @JvmStatic fun getHandlerList(): HandlerList = HANDLER_LIST
     }
 }
