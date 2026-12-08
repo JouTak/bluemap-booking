@@ -75,6 +75,66 @@ object ZonePolygon {
         return true
     }
 
+    fun containsPoint(polygon: List<Point2>, point: Point2): Boolean {
+        if (polygon.size < 3) return false
+
+        val epsilon = 1e-9
+        var insideByX = false
+        var insideByZ = false
+
+        for (i in polygon.indices) {
+            val a = polygon[i]
+            val b = polygon[(i + 1) % polygon.size]
+
+            val dx = b.x - a.x
+            val dz = b.z - a.z
+            val length = hypot(dx, dz)
+
+            if (length <= epsilon) {
+                if (hypot(point.x - a.x, point.z - a.z) <= epsilon) {
+                    return true
+                }
+                continue
+            }
+
+            val distanceToLine = abs(cross(a, b, point)) / length
+            if (
+                distanceToLine <= epsilon &&
+                point.x >= min(a.x, b.x) - epsilon &&
+                point.x <= max(a.x, b.x) + epsilon &&
+                point.z >= min(a.z, b.z) - epsilon &&
+                point.z <= max(a.z, b.z) + epsilon
+            ) {
+                return true
+            }
+
+            if ((a.z > point.z) != (b.z > point.z)) {
+                val intersectionX = a.x + (point.z - a.z) * dx / dz
+                if (intersectionX > point.x) insideByX = !insideByX
+            }
+
+            if ((a.x > point.x) != (b.x > point.x)) {
+                val intersectionZ = a.z + (point.x - a.x) * dz / dx
+                if (intersectionZ > point.z) insideByZ = !insideByZ
+            }
+        }
+
+        return insideByX && insideByZ
+    }
+
+    fun containsShape(outer: List<Point2>, inner: List<Point2>): Boolean {
+        if (outer.size < 3 || inner.isEmpty()) return false
+        if (inner.any { !containsPoint(outer, it) }) return false
+        if (inner.size == 1) return true
+
+        return inner.indices.none { i ->
+            val a = inner[i]
+            val b = inner[(i + 1) % inner.size]
+            !containsPoint(outer, Point2((a.x + b.x) / 2, (a.z + b.z) / 2)) ||
+                outer.indices.any { j -> properlyIntersect(a, b, outer[j], outer[(j + 1) % outer.size]) }
+        }
+    }
+
     private fun properlyIntersect(p1: Point2, p2: Point2, p3: Point2, p4: Point2): Boolean {
         val d1 = cross(p3, p4, p1)
         val d2 = cross(p3, p4, p2)

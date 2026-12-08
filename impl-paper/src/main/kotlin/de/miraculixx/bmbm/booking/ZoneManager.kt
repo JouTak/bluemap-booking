@@ -1,11 +1,7 @@
 package de.miraculixx.bmbm.booking
 
 import de.miraculixx.bmbm.PluginManager
-import de.miraculixx.bmbm.booking.model.BannerPos
-import de.miraculixx.bmbm.booking.model.Zone
-import de.miraculixx.bmbm.booking.model.ZoneBanner
-import de.miraculixx.bmbm.booking.model.ZoneStorage
-import de.miraculixx.bmbm.booking.model.ZoneType
+import de.miraculixx.bmbm.booking.model.*
 import de.miraculixx.bmbm.utils.config.ConfigManager
 import de.miraculixx.bmbm.utils.config.Configs
 import de.miraculixx.bmbm.utils.messages.cError
@@ -14,14 +10,12 @@ import de.miraculixx.bmbm.utils.serializer.json
 import de.miraculixx.kpaper.extensions.bukkit.cmp
 import de.miraculixx.kpaper.extensions.bukkit.plus
 import de.miraculixx.kpaper.extensions.console
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import org.bukkit.entity.Player
 import java.io.File
 import java.time.Duration
 import java.time.Instant
-import java.util.UUID
-import kotlin.math.exp
+import java.util.*
 
 object ZoneManager {
     private val zones = mutableListOf<Zone>()
@@ -137,12 +131,43 @@ object ZoneManager {
         zones.forEach { zone ->
             zone.banners.forEach { bannerIndex[BannerPos(zone.world, it.x, it.y, it.z)] = zone }
         }
+        updateMarkerHeights()
+    }
+
+    private fun updateMarkerHeights() {
+        zones.forEach { it.calculateZoneInclusion(zones) }
+        val polygons = zones.filter { it.banners.size >= 2 }
+        polygons.forEach {
+            it.markerHeight = it.banners.maxOf { banner -> banner.y }.toFloat()
+        }
+        repeat(polygons.size) {
+            polygons.forEach { zone ->
+                zone.enclosingZones.forEach { parent ->
+                    val height = maxOf(zone.markerHeight, parent.markerHeight)
+                    zone.markerHeight = height
+                    parent.markerHeight = height
+                }
+            }
+        }
+        polygons.sortedByDescending { de.miraculixx.bmbm.booking.geometry.ZonePolygon.area(it.outline()) }.forEach { zone ->
+            zone.nestingDepth = (zone.enclosingZones.maxOfOrNull { it.nestingDepth } ?: -1) + 1
+        }
+        polygons.forEach { it.markerHeight += it.nestingDepth * 0.1f }
+        zones.filter { it.banners.size == 1 }.forEach { zone ->
+            zone.nestingDepth = 0
+            zone.markerHeight = maxOf(zone.banners.first().y.toFloat(),
+                zone.enclosingZones.maxOfOrNull { it.markerHeight + 0.1f } ?: Float.NEGATIVE_INFINITY)
+        }
     }
 
     fun save() {
+        updateMarkerHeights()
+
         val file = storageFile()
         file.parentFile.mkdirs()
         file.writeText(json.encodeToString(ZoneStorage(zones = zones)))
+
+        zones.forEach { ZoneRenderer.render(it) }
     }
 
     private fun storageFile() = File(PluginManager.dataFolder, "zones.json")
