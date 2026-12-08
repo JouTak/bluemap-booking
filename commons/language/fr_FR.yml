@@ -82,3 +82,13 @@ command:
   no-player: "<red>Cette commande ne fonctionne que pour les joueurs !"
   # Input 1 -> Player Name
   no-zones: "<red>Le joueur <underlined><input-1></underlined> n'a aucune zone !"
+
+commercial-dialog:
+  empty: "Aucune zone commerciale trouvée."
+  list-title: "Zones commerciales"
+  edit-title: "Modifier la zone"
+  original: "Nom des bannières : <input-1>"
+  alias: "Nom affiché"
+  description: "Description"
+  save: "Enregistrer"
+  cancel: "Annuler"

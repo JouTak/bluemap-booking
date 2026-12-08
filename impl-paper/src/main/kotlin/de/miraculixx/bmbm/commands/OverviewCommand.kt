@@ -17,8 +17,6 @@ import de.miraculixx.kpaper.localization.msg
 import com.destroystokyo.paper.profile.PlayerProfile
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.literalArgument
-import dev.jorel.commandapi.kotlindsl.stringArgument
-import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.jorel.commandapi.kotlindsl.playerProfileArgument
 import net.kyori.adventure.text.Component
@@ -31,7 +29,6 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.inventory.meta.SkullMeta
 import org.bukkit.persistence.PersistentDataType
-import java.util.UUID
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -44,26 +41,6 @@ class OverviewCommand {
             withPermission("bmb.overview")
             playerExecutor { player, _ ->
                 openGUI(player, null, ZoneManager.all())
-            }
-        }
-        literalArgument("commercial") {
-            stringArgument("id") {
-                literalArgument("alias") {
-                    greedyStringArgument("value") {
-                        playerExecutor { player, args -> updateDetails(player, args["id"] as String, true, args["value"] as String) }
-                    }
-                }
-                literalArgument("description") {
-                    greedyStringArgument("value") {
-                        playerExecutor { player, args -> updateDetails(player, args["id"] as String, false, args["value"] as String) }
-                    }
-                }
-                literalArgument("clear-alias") {
-                    playerExecutor { player, args -> updateDetails(player, args["id"] as String, true, null) }
-                }
-                literalArgument("clear-description") {
-                    playerExecutor { player, args -> updateDetails(player, args["id"] as String, false, null) }
-                }
             }
         }
         playerProfileArgument("target") {
@@ -85,25 +62,6 @@ class OverviewCommand {
                 openGUI(player, Bukkit.getOfflinePlayer(targetUuid), zones)
             }
         }
-    }
-
-    private fun updateDetails(player: Player, id: String, alias: Boolean, value: String?) {
-        if (!player.hasPermission("booking.commercial.place") && !player.hasPermission("booking.admin")) {
-            player.sendMessage(msg("zone.no-permission"))
-            return
-        }
-        val zone = runCatching { UUID.fromString(id) }.getOrNull()?.let { ZoneManager.zoneById(it) }
-        if (zone == null || zone.type != ZoneType.COMMERCIAL) {
-            player.sendMessage(msg("zone.commercial-not-found"))
-            return
-        }
-        val text = value?.trim()?.takeIf { it.isNotEmpty() }
-        if (text != null && text.length > (if (alias) 64 else 256)) {
-            player.sendMessage(msg("zone.details-too-long"))
-            return
-        }
-        ZoneManager.updateDetails(zone, if (alias) text else zone.alias, if (alias) zone.description else text)
-        player.sendMessage(msg("zone.details-updated", listOf(zone.displayName)))
     }
 
     private fun openGUI(player: Player, target: OfflinePlayer?, zones: List<Zone>) {
@@ -130,7 +88,6 @@ class OverviewCommand {
                         val owner = zone.owner?.let { Bukkit.getOfflinePlayer(it).name ?: "?" } ?: if (zone.type == ZoneType.COMMERCIAL) "Commercial" else "State"
                         lore(
                             listOf(
-                                cmp("ID: ", cMark) + cmp(zone.id.toString()),
                                 cmp("World: ", cMark) + cmp(zone.world),
                                 cmp("Owner: ", cMark) + cmp(owner),
                                 cmp("Banners: ", cMark) + cmp(zone.banners.size.toString()),

@@ -82,3 +82,13 @@ command:
   no-player: "<red>Эта команда только для игроков!"
   # Input 1 -> Player Name
   no-zones: "<red>У игрока <underlined><input-1></underlined> нет зон!"
+
+commercial-dialog:
+  empty: "Коммерческие территории не найдены."
+  list-title: "Коммерческие территории"
+  edit-title: "Редактирование территории"
+  original: "Название на баннерах: <input-1>"
+  alias: "Отображаемое название"
+  description: "Описание"
+  save: "Сохранить"
+  cancel: "Отмена"

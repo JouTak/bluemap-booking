@@ -3,6 +3,7 @@ package de.miraculixx.bmbm
 import de.bluecolored.bluemap.api.BlueMapAPI
 import de.miraculixx.bmbm.api.BookingAPI
 import de.miraculixx.bmbm.commands.OverviewCommand
+import de.miraculixx.bmbm.commands.CommercialCommand
 import de.miraculixx.bmbm.map.gui.ClickManager
 import de.miraculixx.bmbm.booking.ZoneManager
 import de.miraculixx.bmbm.booking.ZoneRenderer
@@ -49,6 +50,7 @@ class Main : KPaper() {
         ZoneManager.load()
         listener = listOf(ZonePlaceListener(), ZoneProtectionListener(), ZoneValidationListener(), ZoneInfoListener(), ClickManager())
         OverviewCommand()
+        CommercialCommand()
 
         BlueMapAPI.onEnable(onBlueMapEnable)
         BlueMapAPI.onDisable(onBlueMapDisable)

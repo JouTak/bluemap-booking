@@ -82,3 +82,13 @@ command:
   no-player: "<red>This command only works for players!"
   # Input 1 -> Player Name
   no-zones: "<red>The player <underlined><input-1></underlined> has no zones!"
+
+commercial-dialog:
+  empty: "No commercial territories found."
+  list-title: "Commercial territories"
+  edit-title: "Edit territory"
+  original: "Banner name: <input-1>"
+  alias: "Display name"
+  description: "Description"
+  save: "Save"
+  cancel: "Cancel"

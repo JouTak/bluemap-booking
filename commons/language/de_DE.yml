@@ -82,3 +82,13 @@ command:
   no-player: "<red>Dieser Befehl funktioniert nur für Spieler!"
   # Input 1 -> Player Name
   no-zones: "<red>Der Spieler <underlined><input-1></underlined> hat keine Zonen!"
+
+commercial-dialog:
+  empty: "Keine Gewerbegebiete gefunden."
+  list-title: "Gewerbegebiete"
+  edit-title: "Gebiet bearbeiten"
+  original: "Bannername: <input-1>"
+  alias: "Anzeigename"
+  description: "Beschreibung"
+  save: "Speichern"
+  cancel: "Abbrechen"
