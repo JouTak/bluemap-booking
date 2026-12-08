@@ -13,6 +13,10 @@ author: Miraculixx & JouTak
 
 
 zone:
+  commercial-not-found: "<red>Gewerbegebiet mit dieser UUID wurde nicht gefunden."
+  details-too-long: "<red>Name oder Beschreibung ist zu lang."
+  details-updated: "<green>Gebiet <input-1> aktualisiert."
+  no-permission: "<red>Du hast keine Berechtigung, dieses Gebiet zu verwalten."
   # Input 1 -> Zone Name | Input 2 -> Banner Amount
   created: "<gray>Zone <white><input-1></white> erstellt! Sie erscheint als Punkt auf der Web-Map. Platziere weitere Banner mit dem gleichen Namen (schleichend), um eine Fläche abzustecken"
   rectangle: "<gray>Zone <white><input-1></white> wird auf der Web-Map nun als Rechteck angezeigt"
@@ -33,6 +37,7 @@ zone:
   point-limit: "<red>Du hast bereits die maximale Anzahl an Punkt-Markern! <dark_gray>(<gray><input-1></gray>)"
   # Input 1 -> Zone Name
   state-no-permission: "<red>Der Name <white><input-1></white> ist für Staatsgebiete reserviert!"
+  commercial-no-permission: "<red>Der Name <white><input-1></white> ist für Gewerbegebiete reserviert!"
   # Input 1 -> Max Length
   name-too-long: "<red>Zonennamen dürfen nicht länger als <input-1> Zeichen sein!"
   # Input 1 -> World Name
@@ -42,6 +47,7 @@ zone:
     header: "<dark_gray>──── <white><b><input-1></b></white> ────"
     type-player: "<gray>Typ: <white>Spieler-Territorium"
     type-state: "<gray>Typ: <white>Staatsgebiet"
+    type-commercial: "<gray>Type: <white>Gewerbegebiet"
     # Input 1 -> Owner Name
     owner: "<gray>Besitzer: <white><input-1>"
     # Input 1 -> Date
@@ -55,6 +61,7 @@ zone:
   detail:
     type-player: "Spieler-Territorium"
     type-state: "Staatsgebiet"
+    type-commercial: "Gewerbegebiet"
     # Input 1 -> Owner Name
     owner: "Besitzer: <input-1>"
     # Input 1 -> Date
@@ -75,3 +82,13 @@ command:
   no-player: "<red>Dieser Befehl funktioniert nur für Spieler!"
   # Input 1 -> Player Name
   no-zones: "<red>Der Spieler <underlined><input-1></underlined> hat keine Zonen!"
+
+commercial-dialog:
+  empty: "Keine Gewerbegebiete gefunden."
+  list-title: "Gewerbegebiete"
+  edit-title: "Gebiet bearbeiten"
+  original: "Bannername: <input-1>"
+  alias: "Anzeigename"
+  description: "Beschreibung"
+  save: "Speichern"
+  cancel: "Abbrechen"

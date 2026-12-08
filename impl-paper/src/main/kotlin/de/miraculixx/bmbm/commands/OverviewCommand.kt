@@ -4,6 +4,7 @@ import de.miraculixx.bmbm.PluginManager
 import de.miraculixx.bmbm.map.gui.storageBuilder
 import de.miraculixx.bmbm.booking.ZoneManager
 import de.miraculixx.bmbm.booking.model.Zone
+import de.miraculixx.bmbm.booking.model.ZoneType
 import de.miraculixx.bmbm.utils.messages.cHighlight
 import de.miraculixx.bmbm.utils.messages.cMark
 import de.miraculixx.kpaper.extensions.bukkit.cmp
@@ -35,14 +36,15 @@ class OverviewCommand {
     private val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy").withZone(ZoneId.systemDefault())
 
     val command = commandTree("bmbanner") {
-        withPermission("bmb.overview")
         withAliases("bmb")
         literalArgument("global") {
+            withPermission("bmb.overview")
             playerExecutor { player, _ ->
                 openGUI(player, null, ZoneManager.all())
             }
         }
         playerProfileArgument("target") {
+            withPermission("bmb.overview")
             playerExecutor { player, args ->
                 @Suppress("UNCHECKED_CAST")
                 val profile = (args[0] as List<PlayerProfile>).firstOrNull()
@@ -76,14 +78,14 @@ class OverviewCommand {
             items = zones.map { zone ->
                 itemStack(Material.valueOf("${zone.color.name}_BANNER")) {
                     meta {
-                        name = cmp(zone.name, cHighlight)
+                        name = cmp(zone.displayName, cHighlight)
                         customModel = 1
                         persistentDataContainer.set(
                             NamespacedKey(PluginManager, "zone-id"),
                             PersistentDataType.STRING,
                             zone.id.toString()
                         )
-                        val owner = zone.owner?.let { Bukkit.getOfflinePlayer(it).name ?: "?" } ?: "State"
+                        val owner = zone.owner?.let { Bukkit.getOfflinePlayer(it).name ?: "?" } ?: if (zone.type == ZoneType.COMMERCIAL) "Commercial" else "State"
                         lore(
                             listOf(
                                 cmp("World: ", cMark) + cmp(zone.world),

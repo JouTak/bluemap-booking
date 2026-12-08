@@ -13,6 +13,10 @@ author: Miraculixx & JouTak
 
 
 zone:
+  commercial-not-found: "<red>Commercial territory with this UUID was not found."
+  details-too-long: "<red>Name or description is too long."
+  details-updated: "<green>Territory <input-1> updated."
+  no-permission: "<red>You do not have permission to manage this territory."
   # Input 1 -> Zone Name | Input 2 -> Banner Amount
   created: "<gray>Zone <white><input-1></white> created! It shows as a point on the Web-Map. Place more banners with the same name (while sneaking) to outline an area"
   rectangle: "<gray>Zone <white><input-1></white> now shows as a rectangle on the Web-Map"
@@ -33,6 +37,7 @@ zone:
   point-limit: "<red>You reached your max amount of point markers! <dark_gray>(<gray><input-1></gray>)"
   # Input 1 -> Zone Name
   state-no-permission: "<red>The name <white><input-1></white> is reserved for state territories!"
+  commercial-no-permission: "<red>The name <white><input-1></white> is reserved for commercial territories!"
   # Input 1 -> Max Length
   name-too-long: "<red>Zone names cannot be longer than <input-1> characters!"
   # Input 1 -> World Name
@@ -42,6 +47,7 @@ zone:
     header: "<dark_gray>──── <white><b><input-1></b></white> ────"
     type-player: "<gray>Type: <white>player territory"
     type-state: "<gray>Type: <white>state territory"
+    type-commercial: "<gray>Type: <white>commercial territory"
     # Input 1 -> Owner Name
     owner: "<gray>Owner: <white><input-1>"
     # Input 1 -> Date
@@ -55,6 +61,7 @@ zone:
   detail:
     type-player: "Player territory"
     type-state: "State territory"
+    type-commercial: "commercial territory"
     # Input 1 -> Owner Name
     owner: "Owner: <input-1>"
     # Input 1 -> Date
@@ -75,3 +82,13 @@ command:
   no-player: "<red>This command only works for players!"
   # Input 1 -> Player Name
   no-zones: "<red>The player <underlined><input-1></underlined> has no zones!"
+
+commercial-dialog:
+  empty: "No commercial territories found."
+  list-title: "Commercial territories"
+  edit-title: "Edit territory"
+  original: "Banner name: <input-1>"
+  alias: "Display name"
+  description: "Description"
+  save: "Save"
+  cancel: "Cancel"

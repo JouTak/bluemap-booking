@@ -11,7 +11,7 @@ import org.bukkit.DyeColor
 import java.time.Instant
 import java.util.UUID
 
-enum class ZoneType { PLAYER, STATE }
+enum class ZoneType { PLAYER, STATE, COMMERCIAL }
 
 @Serializable
 data class BannerPos(val world: String, val x: Int, val y: Int, val z: Int)
@@ -34,8 +34,11 @@ data class Zone(
     @Contextual val owner: UUID?,
     val world: String,
     @Serializable(with = InstantSerializer::class) var createdAt: Instant,
-    val banners: MutableList<ZoneBanner> = mutableListOf()
+    val banners: MutableList<ZoneBanner> = mutableListOf(),
+    var alias: String? = null,
+    var description: String? = null
 ) {
+    val displayName: String get() = alias ?: name
     val color: DyeColor get() = banners.maxByOrNull { it.placedAt }?.dye ?: DyeColor.WHITE
 
     @Transient

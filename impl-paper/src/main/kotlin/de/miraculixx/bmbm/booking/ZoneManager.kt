@@ -1,6 +1,9 @@
 package de.miraculixx.bmbm.booking
 
 import de.miraculixx.bmbm.PluginManager
+import de.miraculixx.bmbm.api.ZoneChangedEvent
+import de.miraculixx.bmbm.api.ZoneSnapshot
+import org.bukkit.Bukkit
 import de.miraculixx.bmbm.booking.model.*
 import de.miraculixx.bmbm.utils.config.ConfigManager
 import de.miraculixx.bmbm.utils.config.Configs
@@ -37,6 +40,9 @@ object ZoneManager {
     fun stateZone(name: String, world: String): Zone? =
         zones.firstOrNull { it.type == ZoneType.STATE && it.world == world && it.name.equals(name, true) }
 
+    fun commercialZone(name: String, world: String): Zone? =
+        zones.firstOrNull { it.type == ZoneType.COMMERCIAL && it.world == world && it.name.equals(name, true) }
+
     fun zoneById(id: UUID): Zone? = zones.firstOrNull { it.id == id }
 
     fun create(name: String, type: ZoneType, owner: UUID?, world: String): Zone {
@@ -50,26 +56,39 @@ object ZoneManager {
         zone.banners.add(banner)
         bannerIndex[BannerPos(zone.world, banner.x, banner.y, banner.z)] = zone
         save()
+        Bukkit.getPluginManager().callEvent(ZoneChangedEvent(ZoneSnapshot.from(zone), false))
     }
 
     /** @return true if the zone was deleted because its last banner was removed */
     fun removeBanner(zone: Zone, pos: BannerPos): Boolean {
         val banner = zone.bannerAt(pos) ?: return false
+        val previous = ZoneSnapshot.from(zone)
         zone.banners.remove(banner)
         bannerIndex.remove(pos)
         if (zone.banners.isEmpty()) {
             zones.remove(zone)
             save()
+            Bukkit.getPluginManager().callEvent(ZoneChangedEvent(previous, true))
             return true
         }
         save()
+        Bukkit.getPluginManager().callEvent(ZoneChangedEvent(ZoneSnapshot.from(zone), false))
         return false
     }
 
     fun delete(zone: Zone) {
+        val previous = ZoneSnapshot.from(zone)
         zone.banners.forEach { bannerIndex.remove(BannerPos(zone.world, it.x, it.y, it.z)) }
         zones.remove(zone)
         save()
+        Bukkit.getPluginManager().callEvent(ZoneChangedEvent(previous, true))
+    }
+
+    fun updateDetails(zone: Zone, alias: String?, description: String?) {
+        zone.alias = alias
+        zone.description = description
+        save()
+        Bukkit.getPluginManager().callEvent(ZoneChangedEvent(ZoneSnapshot.from(zone), false))
     }
 
     fun maxPolygonZones(player: Player): Int = limit(player, "booking.zone-limit", default = 1)
@@ -91,7 +110,7 @@ object ZoneManager {
     }
 
     fun protectionExpiresAt(zone: Zone): Instant? {
-        if (zone.type == ZoneType.STATE) return null
+        if (zone.type != ZoneType.PLAYER) return null
         val days = ConfigManager.getConfig(Configs.SETTINGS).getInt("booking.protect-days", 30)
         if (days < 0) return null
 

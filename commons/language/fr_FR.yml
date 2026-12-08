@@ -13,6 +13,10 @@ author: Miraculixx & JouTak
 
 
 zone:
+  commercial-not-found: "<red>Zone commerciale introuvable pour cet UUID."
+  details-too-long: "<red>Nom ou description trop long."
+  details-updated: "<green>Zone <input-1> mise à jour."
+  no-permission: "<red>Vous ne pouvez pas gérer ce territoire."
   # Input 1 -> Zone Name | Input 2 -> Banner Amount
   created: "<gray>Zone <white><input-1></white> créée ! Elle apparaît comme un point sur la carte. Placez d'autres bannières du même nom (accroupi) pour délimiter une surface"
   rectangle: "<gray>La zone <white><input-1></white> apparaît maintenant comme un rectangle sur la carte"
@@ -33,6 +37,7 @@ zone:
   point-limit: "<red>Vous avez atteint votre nombre maximum de marqueurs ponctuels ! <dark_gray>(<gray><input-1></gray>)"
   # Input 1 -> Zone Name
   state-no-permission: "<red>Le nom <white><input-1></white> est réservé aux territoires d'État !"
+  commercial-no-permission: "<red>Le nom <white><input-1></white> est réservé aux zones commerciales !"
   # Input 1 -> Max Length
   name-too-long: "<red>Le nom d'une zone ne peut pas dépasser <input-1> caractères !"
   # Input 1 -> World Name
@@ -42,6 +47,7 @@ zone:
     header: "<dark_gray>──── <white><b><input-1></b></white> ────"
     type-player: "<gray>Type : <white>territoire de joueur"
     type-state: "<gray>Type : <white>territoire d'État"
+    type-commercial: "<gray>Type: <white>zone commerciale"
     # Input 1 -> Owner Name
     owner: "<gray>Propriétaire : <white><input-1>"
     # Input 1 -> Date
@@ -55,6 +61,7 @@ zone:
   detail:
     type-player: "Territoire de joueur"
     type-state: "Territoire d'État"
+    type-commercial: "zone commerciale"
     # Input 1 -> Owner Name
     owner: "Propriétaire : <input-1>"
     # Input 1 -> Date
@@ -75,3 +82,13 @@ command:
   no-player: "<red>Cette commande ne fonctionne que pour les joueurs !"
   # Input 1 -> Player Name
   no-zones: "<red>Le joueur <underlined><input-1></underlined> n'a aucune zone !"
+
+commercial-dialog:
+  empty: "Aucune zone commerciale trouvée."
+  list-title: "Zones commerciales"
+  edit-title: "Modifier la zone"
+  original: "Nom des bannières : <input-1>"
+  alias: "Nom affiché"
+  description: "Description"
+  save: "Enregistrer"
+  cancel: "Annuler"
