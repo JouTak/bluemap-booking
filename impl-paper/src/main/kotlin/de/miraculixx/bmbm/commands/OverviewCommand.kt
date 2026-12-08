@@ -17,7 +17,7 @@ import de.miraculixx.kpaper.localization.msg
 import com.destroystokyo.paper.profile.PlayerProfile
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.literalArgument
-import dev.jorel.commandapi.kotlindsl.wordArgument
+import dev.jorel.commandapi.kotlindsl.stringArgument
 import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.jorel.commandapi.kotlindsl.playerProfileArgument
@@ -47,7 +47,7 @@ class OverviewCommand {
             }
         }
         literalArgument("commercial") {
-            wordArgument("id") {
+            stringArgument("id") {
                 literalArgument("alias") {
                     greedyStringArgument("value") {
                         playerExecutor { player, args -> updateDetails(player, args["id"] as String, true, args["value"] as String) }
