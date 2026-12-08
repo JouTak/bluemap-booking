@@ -13,6 +13,10 @@ author: Miraculixx & JouTak
 
 
 zone:
+  commercial-not-found: "<red>Коммерческая территория с таким UUID не найдена."
+  details-too-long: "<red>Слишком длинное название или описание."
+  details-updated: "<green>Данные территории <input-1> обновлены."
+  no-permission: "<red>Недостаточно прав для управления этой территорией."
   # Input 1 -> Zone Name | Input 2 -> Banner Amount
   created: "<gray>Зона <white><input-1></white> создана! На карте она отображается точкой. Поставьте ещё баннеры с тем же названием (на шифте), чтобы очертить область"
   rectangle: "<gray>Зона <white><input-1></white> теперь отображается на карте прямоугольником"

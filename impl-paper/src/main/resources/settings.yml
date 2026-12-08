@@ -71,7 +71,7 @@ booking:
   # territories: placing such a banner requires the permission
   # 'booking.state.place' and creates a shared state zone that never expires.
   commercial-prefixes:
-    - "SHOP -"
+    - "ОЭЗ -"
 
   state-prefixes:
     - "JT -"
@@ -80,5 +80,10 @@ booking:
   # The Marker-Set all zones are stored in.
   marker-set:
     label: "Booking"
+    visible: true
+    toggleable: true
+
+  commercial-marker-set:
+    label: "Особые экономические зоны"
     visible: true
     toggleable: true

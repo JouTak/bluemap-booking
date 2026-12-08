@@ -19,7 +19,9 @@ data class ZoneSnapshot(
     val world: String,
     val owner: UUID?,
     val boundaries: List<ZonePoint>,
-    val valid: Boolean
+    val valid: Boolean,
+    val displayName: String,
+    val description: String?
 ) {
     fun contains(world: String, x: Double, z: Double): Boolean =
         valid && this.world == world && ZonePolygon.containsPoint(boundaries.map { Point2(it.x, it.z) }, Point2(x, z))
@@ -29,12 +31,15 @@ data class ZoneSnapshot(
             val points = zone.outline()
             return ZoneSnapshot(zone.id, zone.name, zone.type, zone.world, zone.owner,
                 Collections.unmodifiableList(points.map { ZonePoint(it.x, it.z) }),
-                points.size >= 3 && ZonePolygon.area(points) > 0.0)
+                points.size >= 3 && ZonePolygon.area(points) > 0.0, zone.displayName, zone.description)
         }
     }
 }
 
 object BookingAPI {
+    @Volatile private var available = false
+    @JvmStatic fun isAvailable(): Boolean = available
+    internal fun setAvailable(value: Boolean) { available = value }
     fun zones(): List<ZoneSnapshot> = ZoneManager.all().map { ZoneSnapshot.from(it) }
     fun zone(id: UUID): ZoneSnapshot? = ZoneManager.zoneById(id)?.let { ZoneSnapshot.from(it) }
 }

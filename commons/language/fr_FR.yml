@@ -13,6 +13,10 @@ author: Miraculixx & JouTak
 
 
 zone:
+  commercial-not-found: "<red>Zone commerciale introuvable pour cet UUID."
+  details-too-long: "<red>Nom ou description trop long."
+  details-updated: "<green>Zone <input-1> mise à jour."
+  no-permission: "<red>Vous ne pouvez pas gérer ce territoire."
   # Input 1 -> Zone Name | Input 2 -> Banner Amount
   created: "<gray>Zone <white><input-1></white> créée ! Elle apparaît comme un point sur la carte. Placez d'autres bannières du même nom (accroupi) pour délimiter une surface"
   rectangle: "<gray>La zone <white><input-1></white> apparaît maintenant comme un rectangle sur la carte"

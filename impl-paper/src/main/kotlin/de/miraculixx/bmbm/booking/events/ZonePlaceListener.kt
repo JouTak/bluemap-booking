@@ -45,10 +45,10 @@ class ZonePlaceListener : Listener {
         }
 
         val isState = config.getStringList("booking.state-prefixes").any { prefix -> name.startsWith(prefix, true) }
-        val commercialPrefixes = if (config.contains("booking.commercial-prefixes")) config.getStringList("booking.commercial-prefixes") else listOf("SHOP -")
+        val commercialPrefixes = if (config.contains("booking.commercial-prefixes")) config.getStringList("booking.commercial-prefixes") else listOf("ОЭЗ -")
         val isCommercial = commercialPrefixes.any { it.isNotEmpty() && name.startsWith(it, true) }
         val zone: Zone = if (isCommercial) {
-            if (!player.hasPermission("booking.commercial.place")) {
+            if (!player.hasPermission("booking.commercial.place") && !player.hasPermission("booking.admin")) {
                 player.sendMessage(msg("zone.commercial-no-permission", listOf(name)))
                 return@listen
             }

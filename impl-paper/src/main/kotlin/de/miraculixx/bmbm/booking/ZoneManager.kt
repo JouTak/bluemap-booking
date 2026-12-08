@@ -84,6 +84,13 @@ object ZoneManager {
         Bukkit.getPluginManager().callEvent(ZoneChangedEvent(previous, true))
     }
 
+    fun updateDetails(zone: Zone, alias: String?, description: String?) {
+        zone.alias = alias
+        zone.description = description
+        save()
+        Bukkit.getPluginManager().callEvent(ZoneChangedEvent(ZoneSnapshot.from(zone), false))
+    }
+
     fun maxPolygonZones(player: Player): Int = limit(player, "booking.zone-limit", default = 1)
 
     fun maxPointZones(player: Player): Int = limit(player, "booking.point-limit", default = -1)

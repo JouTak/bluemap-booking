@@ -4,6 +4,7 @@ import de.miraculixx.bmbm.PluginManager
 import de.miraculixx.bmbm.map.gui.storageBuilder
 import de.miraculixx.bmbm.booking.ZoneManager
 import de.miraculixx.bmbm.booking.model.Zone
+import de.miraculixx.bmbm.booking.model.ZoneType
 import de.miraculixx.bmbm.utils.messages.cHighlight
 import de.miraculixx.bmbm.utils.messages.cMark
 import de.miraculixx.kpaper.extensions.bukkit.cmp
@@ -16,6 +17,8 @@ import de.miraculixx.kpaper.localization.msg
 import com.destroystokyo.paper.profile.PlayerProfile
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.literalArgument
+import dev.jorel.commandapi.kotlindsl.wordArgument
+import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.jorel.commandapi.kotlindsl.playerProfileArgument
 import net.kyori.adventure.text.Component
@@ -28,6 +31,7 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.inventory.meta.SkullMeta
 import org.bukkit.persistence.PersistentDataType
+import java.util.UUID
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -35,14 +39,35 @@ class OverviewCommand {
     private val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy").withZone(ZoneId.systemDefault())
 
     val command = commandTree("bmbanner") {
-        withPermission("bmb.overview")
         withAliases("bmb")
         literalArgument("global") {
+            withPermission("bmb.overview")
             playerExecutor { player, _ ->
                 openGUI(player, null, ZoneManager.all())
             }
         }
+        literalArgument("commercial") {
+            wordArgument("id") {
+                literalArgument("alias") {
+                    greedyStringArgument("value") {
+                        playerExecutor { player, args -> updateDetails(player, args["id"] as String, true, args["value"] as String) }
+                    }
+                }
+                literalArgument("description") {
+                    greedyStringArgument("value") {
+                        playerExecutor { player, args -> updateDetails(player, args["id"] as String, false, args["value"] as String) }
+                    }
+                }
+                literalArgument("clear-alias") {
+                    playerExecutor { player, args -> updateDetails(player, args["id"] as String, true, null) }
+                }
+                literalArgument("clear-description") {
+                    playerExecutor { player, args -> updateDetails(player, args["id"] as String, false, null) }
+                }
+            }
+        }
         playerProfileArgument("target") {
+            withPermission("bmb.overview")
             playerExecutor { player, args ->
                 @Suppress("UNCHECKED_CAST")
                 val profile = (args[0] as List<PlayerProfile>).firstOrNull()
@@ -62,6 +87,25 @@ class OverviewCommand {
         }
     }
 
+    private fun updateDetails(player: Player, id: String, alias: Boolean, value: String?) {
+        if (!player.hasPermission("booking.commercial.place") && !player.hasPermission("booking.admin")) {
+            player.sendMessage(msg("zone.no-permission"))
+            return
+        }
+        val zone = runCatching { UUID.fromString(id) }.getOrNull()?.let { ZoneManager.zoneById(it) }
+        if (zone == null || zone.type != ZoneType.COMMERCIAL) {
+            player.sendMessage(msg("zone.commercial-not-found"))
+            return
+        }
+        val text = value?.trim()?.takeIf { it.isNotEmpty() }
+        if (text != null && text.length > (if (alias) 64 else 256)) {
+            player.sendMessage(msg("zone.details-too-long"))
+            return
+        }
+        ZoneManager.updateDetails(zone, if (alias) text else zone.alias, if (alias) zone.description else text)
+        player.sendMessage(msg("zone.details-updated", listOf(zone.displayName)))
+    }
+
     private fun openGUI(player: Player, target: OfflinePlayer?, zones: List<Zone>) {
         storageBuilder {
             title = cmp("Booking - ", cHighlight, bold = true) + cmp(target?.name ?: "Global", cHighlight)
@@ -76,16 +120,17 @@ class OverviewCommand {
             items = zones.map { zone ->
                 itemStack(Material.valueOf("${zone.color.name}_BANNER")) {
                     meta {
-                        name = cmp(zone.name, cHighlight)
+                        name = cmp(zone.displayName, cHighlight)
                         customModel = 1
                         persistentDataContainer.set(
                             NamespacedKey(PluginManager, "zone-id"),
                             PersistentDataType.STRING,
                             zone.id.toString()
                         )
-                        val owner = zone.owner?.let { Bukkit.getOfflinePlayer(it).name ?: "?" } ?: "State"
+                        val owner = zone.owner?.let { Bukkit.getOfflinePlayer(it).name ?: "?" } ?: if (zone.type == ZoneType.COMMERCIAL) "Commercial" else "State"
                         lore(
                             listOf(
+                                cmp("ID: ", cMark) + cmp(zone.id.toString()),
                                 cmp("World: ", cMark) + cmp(zone.world),
                                 cmp("Owner: ", cMark) + cmp(owner),
                                 cmp("Banners: ", cMark) + cmp(zone.banners.size.toString()),

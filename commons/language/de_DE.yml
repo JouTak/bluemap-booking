@@ -13,6 +13,10 @@ author: Miraculixx & JouTak
 
 
 zone:
+  commercial-not-found: "<red>Gewerbegebiet mit dieser UUID wurde nicht gefunden."
+  details-too-long: "<red>Name oder Beschreibung ist zu lang."
+  details-updated: "<green>Gebiet <input-1> aktualisiert."
+  no-permission: "<red>Du hast keine Berechtigung, dieses Gebiet zu verwalten."
   # Input 1 -> Zone Name | Input 2 -> Banner Amount
   created: "<gray>Zone <white><input-1></white> erstellt! Sie erscheint als Punkt auf der Web-Map. Platziere weitere Banner mit dem gleichen Namen (schleichend), um eine Fläche abzustecken"
   rectangle: "<gray>Zone <white><input-1></white> wird auf der Web-Map nun als Rechteck angezeigt"

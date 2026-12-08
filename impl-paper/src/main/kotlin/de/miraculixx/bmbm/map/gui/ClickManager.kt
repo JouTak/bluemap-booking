@@ -33,7 +33,15 @@ class ClickManager : Listener {
         val zone = ZoneManager.zoneById(UUID.fromString(id)) ?: return@listen
 
         if (it.click.isShiftClick) {
-            if (zone.type == ZoneType.COMMERCIAL && !player.hasPermission("booking.commercial.place") && !player.hasPermission("booking.admin")) return@listen
+            val allowed = player.hasPermission("booking.admin") || when (zone.type) {
+                ZoneType.COMMERCIAL -> player.hasPermission("booking.commercial.place")
+                ZoneType.STATE -> player.hasPermission("booking.state.place")
+                ZoneType.PLAYER -> zone.owner == player.uniqueId
+            }
+            if (!allowed) {
+                player.sendMessage(msg("zone.no-permission"))
+                return@listen
+            }
             ZoneManager.delete(zone)
             ZoneRenderer.remove(zone)
             player.sendMessage(msg("zone.deleted", listOf(zone.name, "0")))
