@@ -130,24 +130,44 @@ object ZoneManager {
         zones.addAll(storage.zones)
         zones.forEach { zone ->
             zone.banners.forEach { bannerIndex[BannerPos(zone.world, it.x, it.y, it.z)] = zone }
-            zone.calculateZoneInclusion()
+        }
+        updateMarkerHeights()
+    }
+
+    private fun updateMarkerHeights() {
+        zones.forEach { it.calculateZoneInclusion(zones) }
+        val polygons = zones.filter { it.banners.size >= 2 }
+        polygons.forEach {
+            it.markerHeight = it.banners.maxOf { banner -> banner.y }.toFloat()
+        }
+        repeat(polygons.size) {
+            polygons.forEach { zone ->
+                zone.enclosingZones.forEach { parent ->
+                    val height = maxOf(zone.markerHeight, parent.markerHeight)
+                    zone.markerHeight = height
+                    parent.markerHeight = height
+                }
+            }
+        }
+        polygons.sortedByDescending { de.miraculixx.bmbm.booking.geometry.ZonePolygon.area(it.outline()) }.forEach { zone ->
+            zone.nestingDepth = (zone.enclosingZones.maxOfOrNull { it.nestingDepth } ?: -1) + 1
+        }
+        polygons.forEach { it.markerHeight += it.nestingDepth * 0.1f }
+        zones.filter { it.banners.size == 1 }.forEach { zone ->
+            zone.nestingDepth = 0
+            zone.markerHeight = maxOf(zone.banners.first().y.toFloat(),
+                zone.enclosingZones.maxOfOrNull { it.markerHeight + 0.1f } ?: Float.NEGATIVE_INFINITY)
         }
     }
 
     fun save() {
-        val previousInclusion = zones.associate {
-            it.id to it.zoneInclusion()
-        }
-
-        zones.forEach { it.calculateZoneInclusion() }
+        updateMarkerHeights()
 
         val file = storageFile()
         file.parentFile.mkdirs()
         file.writeText(json.encodeToString(ZoneStorage(zones = zones)))
 
-        zones
-            .filter { previousInclusion[it.id] != it.zoneInclusion() }
-            .forEach { ZoneRenderer.render(it) }
+        zones.forEach { ZoneRenderer.render(it) }
     }
 
     private fun storageFile() = File(PluginManager.dataFolder, "zones.json")

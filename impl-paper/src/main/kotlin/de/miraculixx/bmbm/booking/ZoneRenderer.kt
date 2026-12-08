@@ -80,7 +80,7 @@ object ZoneRenderer {
         return POIMarker.builder()
             .label(zone.name)
             .icon(icon.content, icon.width / 2, icon.height)
-            .position(banner.x + 0.5, 319.0, banner.z + 0.5)
+            .position(banner.x + 0.5, zone.markerHeight.toDouble(), banner.z + 0.5)
             .detail(detailHtml(zone, 1))
             .build()
     }
@@ -99,7 +99,7 @@ object ZoneRenderer {
         return ShapeMarker.builder()
             .label(zone.name)
             .depthTestEnabled(false)
-            .shape(Shape(points.map { Vector2d(it.x, it.z) }), 319f - zone.zoneInclusion() * 0.1f)
+            .shape(Shape(points.map { Vector2d(it.x, it.z) }), zone.markerHeight)
             .fillColor(Color(color.red, color.green, color.blue, fillOpacity))
             .lineColor(Color(color.red, color.green, color.blue, lineOpacity))
             .lineWidth(lineWidth)

@@ -1,12 +1,12 @@
 package de.miraculixx.bmbm.booking.model
 
-import de.miraculixx.bmbm.booking.ZoneManager
 import de.miraculixx.bmbm.booking.geometry.Point2
 import de.miraculixx.bmbm.booking.geometry.ZonePolygon
 import de.miraculixx.bmbm.utils.serializer.DyeColorSerializer
 import de.miraculixx.bmbm.utils.serializer.InstantSerializer
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import org.bukkit.DyeColor
 import java.time.Instant
 import java.util.UUID
@@ -38,7 +38,15 @@ data class Zone(
 ) {
     val color: DyeColor get() = banners.maxByOrNull { it.placedAt }?.dye ?: DyeColor.WHITE
 
-    private var zoneInclusion = 0
+    @Transient
+    var enclosingZones: List<Zone> = emptyList()
+        private set
+
+    @Transient
+    var markerHeight: Float = 0f
+
+    @Transient
+    var nestingDepth: Int = 0
 
     fun outline(): List<Point2> = when (banners.size) {
         0 -> emptyList()
@@ -50,15 +58,13 @@ data class Zone(
         else -> ZonePolygon.build(banners.sortedBy { it.placedAt }.map { Point2(it.x + 0.5, it.z + 0.5) })
     }
 
-    fun zoneInclusion(): Int = zoneInclusion
-
-    fun calculateZoneInclusion() {
-        val outer = outline()
-        val outerArea = ZonePolygon.area(outer)
-        zoneInclusion = if (outerArea == 0.0) 0 else ZoneManager.all().count { zone ->
-            if (zone === this || zone.world != world) return@count false
-            val inner = zone.outline()
-            inner.isNotEmpty() && ZonePolygon.area(inner) < outerArea && ZonePolygon.containsShape(outer, inner)
+    fun calculateZoneInclusion(zones: List<Zone>) {
+        val inner = outline()
+        val innerArea = ZonePolygon.area(inner)
+        enclosingZones = if (inner.isEmpty()) emptyList() else zones.filter { zone ->
+            if (zone === this || zone.world != world || zone.banners.size < 2) return@filter false
+            val outer = zone.outline()
+            ZonePolygon.area(outer) > innerArea && ZonePolygon.containsShape(outer, inner)
         }
     }
 
