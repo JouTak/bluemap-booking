@@ -58,6 +58,10 @@ booking:
       fill-opacity: 0.30
       line-opacity: 0.85
       line-width: 2
+    commercial:
+      fill-opacity: 0.45
+      line-opacity: 1.0
+      line-width: 4
     state:
       fill-opacity: 0.12
       line-opacity: 0.90
@@ -66,6 +70,9 @@ booking:
   # Zone names starting with one of those prefixes (ignoring case) are state
   # territories: placing such a banner requires the permission
   # 'booking.state.place' and creates a shared state zone that never expires.
+  commercial-prefixes:
+    - "ОЭЗ -"
+
   state-prefixes:
     - "JT -"
     - "ИТМО -"
@@ -73,5 +80,10 @@ booking:
   # The Marker-Set all zones are stored in.
   marker-set:
     label: "Booking"
+    visible: true
+    toggleable: true
+
+  commercial-marker-set:
+    label: "Особые экономические зоны"
     visible: true
     toggleable: true

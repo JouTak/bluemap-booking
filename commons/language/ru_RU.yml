@@ -13,6 +13,10 @@ author: Miraculixx & JouTak
 
 
 zone:
+  commercial-not-found: "<red>Коммерческая территория с таким UUID не найдена."
+  details-too-long: "<red>Слишком длинное название или описание."
+  details-updated: "<green>Данные территории <input-1> обновлены."
+  no-permission: "<red>Недостаточно прав для управления этой территорией."
   # Input 1 -> Zone Name | Input 2 -> Banner Amount
   created: "<gray>Зона <white><input-1></white> создана! На карте она отображается точкой. Поставьте ещё баннеры с тем же названием (на шифте), чтобы очертить область"
   rectangle: "<gray>Зона <white><input-1></white> теперь отображается на карте прямоугольником"
@@ -33,6 +37,7 @@ zone:
   point-limit: "<red>У вас уже максимум точечных меток! <dark_gray>(<gray><input-1></gray>)"
   # Input 1 -> Zone Name
   state-no-permission: "<red>Название <white><input-1></white> зарезервировано под государственные территории!"
+  commercial-no-permission: "<red>Название <white><input-1></white> зарезервировано под коммерческие территории!"
   # Input 1 -> Max Length
   name-too-long: "<red>Название зоны не может быть длиннее <input-1> символов!"
   # Input 1 -> World Name
@@ -42,6 +47,7 @@ zone:
     header: "<dark_gray>──── <white><b><input-1></b></white> ────"
     type-player: "<gray>Тип: <white>частная территория"
     type-state: "<gray>Тип: <white>государственная территория"
+    type-commercial: "<gray>Тип: <white>коммерческая территория"
     # Input 1 -> Owner Name
     owner: "<gray>Владелец: <white><input-1>"
     # Input 1 -> Date
@@ -55,6 +61,7 @@ zone:
   detail:
     type-player: "Частная территория"
     type-state: "Государственная территория"
+    type-commercial: "Коммерческая территория"
     # Input 1 -> Owner Name
     owner: "Владелец: <input-1>"
     # Input 1 -> Date
@@ -75,3 +82,13 @@ command:
   no-player: "<red>Эта команда только для игроков!"
   # Input 1 -> Player Name
   no-zones: "<red>У игрока <underlined><input-1></underlined> нет зон!"
+
+commercial-dialog:
+  empty: "Коммерческие территории не найдены."
+  list-title: "Коммерческие территории"
+  edit-title: "Редактирование территории"
+  original: "Название на баннерах: <input-1>"
+  alias: "Отображаемое название"
+  description: "Описание"
+  save: "Сохранить"
+  cancel: "Отмена"

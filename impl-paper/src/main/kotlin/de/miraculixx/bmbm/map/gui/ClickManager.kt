@@ -3,6 +3,7 @@ package de.miraculixx.bmbm.map.gui
 import de.miraculixx.bmbm.PluginManager
 import de.miraculixx.bmbm.booking.ZoneManager
 import de.miraculixx.bmbm.booking.ZoneRenderer
+import de.miraculixx.bmbm.booking.model.ZoneType
 import de.miraculixx.bmbm.utils.Listener
 import de.miraculixx.bmbm.utils.messages.plainSerializer
 import de.miraculixx.kpaper.event.SingleListener
@@ -32,6 +33,15 @@ class ClickManager : Listener {
         val zone = ZoneManager.zoneById(UUID.fromString(id)) ?: return@listen
 
         if (it.click.isShiftClick) {
+            val allowed = player.hasPermission("booking.admin") || when (zone.type) {
+                ZoneType.COMMERCIAL -> player.hasPermission("booking.commercial.place")
+                ZoneType.STATE -> player.hasPermission("booking.state.place")
+                ZoneType.PLAYER -> zone.owner == player.uniqueId
+            }
+            if (!allowed) {
+                player.sendMessage(msg("zone.no-permission"))
+                return@listen
+            }
             ZoneManager.delete(zone)
             ZoneRenderer.remove(zone)
             player.sendMessage(msg("zone.deleted", listOf(zone.name, "0")))

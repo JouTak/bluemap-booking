@@ -1,7 +1,9 @@
 package de.miraculixx.bmbm
 
 import de.bluecolored.bluemap.api.BlueMapAPI
+import de.miraculixx.bmbm.api.BookingAPI
 import de.miraculixx.bmbm.commands.OverviewCommand
+import de.miraculixx.bmbm.commands.CommercialCommand
 import de.miraculixx.bmbm.map.gui.ClickManager
 import de.miraculixx.bmbm.booking.ZoneManager
 import de.miraculixx.bmbm.booking.ZoneRenderer
@@ -48,12 +50,14 @@ class Main : KPaper() {
         ZoneManager.load()
         listener = listOf(ZonePlaceListener(), ZoneProtectionListener(), ZoneValidationListener(), ZoneInfoListener(), ClickManager())
         OverviewCommand()
+        CommercialCommand()
 
         BlueMapAPI.onEnable(onBlueMapEnable)
         BlueMapAPI.onDisable(onBlueMapDisable)
     }
 
     override fun shutdown() {
+        BookingAPI.setAvailable(false)
         CommandAPI.onDisable()
         BlueMapAPI.unregisterListener(onBlueMapEnable)
         BlueMapAPI.unregisterListener(onBlueMapDisable)
@@ -70,10 +74,12 @@ class Main : KPaper() {
         localization = Localization(File("${dataFolder}/language"), config.getString("language") ?: "en_US", languages)
         ZoneRenderer.connect(it)
         listener.forEach { listener -> listener.register() }
+        BookingAPI.setAvailable(true)
         logger.info("Successfully enabled BlueMap Booking addition!")
     }
 
     private val onBlueMapDisable = Consumer<BlueMapAPI> {
+        BookingAPI.setAvailable(false)
         logger.info("Disconnecting from BlueMap API...")
         listener.forEach { listener -> listener.unregister() }
         assetsLoader.unloadImages()

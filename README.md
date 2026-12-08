@@ -32,6 +32,14 @@ are state territories: placing such a banner requires the `booking.state.place` 
 to a shared **state zone** — no single owner, distinct style on the map, protection never expires.
 Each full name is its own zone, so `JT - Spawn` and `JT - Roads` are two separate state zones.
 
+### Commercial territories
+
+Names starting with a prefix from `booking.commercial-prefixes` (default `ОЭЗ -`) create shared commercial territories. Placing or breaking their banners requires `booking.commercial.place`; `booking.admin` can also break them. Commercial territories have permanent protection and their own `booking.style.commercial` map style. Set a distinct prefix from the state prefixes.
+
+Use `/booking commercial edit` to select a commercial territory and edit its display name and description. Empty fields reset the corresponding value. The original banner name remains the key for joining banners.
+
+Other Paper plugins can read zone snapshots through `BookingAPI.zones()` and `BookingAPI.zone(id)` and listen for `ZoneChangedEvent`. Snapshots include the zone ID, type, world, owner, outline and validity; `contains(world, x, z)` checks a point against a valid outline. `valid` means only that the registered outline has at least three points and nonzero area; it does not confirm the physical banners or their chunks. A one-banner zone has no polygon and is invalid for this check. Snapshots do not update automatically. Check `BookingAPI.isAvailable()` before relying on them: it is false while BlueMap and banner listeners are disconnected. The existing chunk validation reports missing registered banners through zone change or deletion events. Events report the current snapshot after a change, or the last snapshot on deletion. Consumers should depend on `BlueMap-Booking`, access the API on the server thread and reconcile zones on startup.
+
 ### Dates
 
 Every zone stores its creation date and every banner its placement date. They are shown in the marker
@@ -56,6 +64,7 @@ single-banner zones placed inside builds (e.g. dorm rooms) when you don't want t
 | `booking.zone-limit.<rank>` | polygon zone limit by rank (`booking.zone-limit` config section, default 1) |
 | `booking.point-limit.<rank>` | point zone limit by rank (`booking.point-limit` config section, default unlimited) |
 | `booking.state.place` | place/break state territory banners |
+| `booking.commercial.place` | place/break and delete commercial territories |
 | `booking.admin` | break any zone banner |
 
 ## Configuration

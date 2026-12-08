@@ -1,11 +1,10 @@
 package de.miraculixx.bmbm.booking
 
 import de.miraculixx.bmbm.PluginManager
-import de.miraculixx.bmbm.booking.model.BannerPos
-import de.miraculixx.bmbm.booking.model.Zone
-import de.miraculixx.bmbm.booking.model.ZoneBanner
-import de.miraculixx.bmbm.booking.model.ZoneStorage
-import de.miraculixx.bmbm.booking.model.ZoneType
+import de.miraculixx.bmbm.api.ZoneChangedEvent
+import de.miraculixx.bmbm.api.ZoneSnapshot
+import org.bukkit.Bukkit
+import de.miraculixx.bmbm.booking.model.*
 import de.miraculixx.bmbm.utils.config.ConfigManager
 import de.miraculixx.bmbm.utils.config.Configs
 import de.miraculixx.bmbm.utils.messages.cError
@@ -14,14 +13,12 @@ import de.miraculixx.bmbm.utils.serializer.json
 import de.miraculixx.kpaper.extensions.bukkit.cmp
 import de.miraculixx.kpaper.extensions.bukkit.plus
 import de.miraculixx.kpaper.extensions.console
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import org.bukkit.entity.Player
 import java.io.File
 import java.time.Duration
 import java.time.Instant
-import java.util.UUID
-import kotlin.math.exp
+import java.util.*
 
 object ZoneManager {
     private val zones = mutableListOf<Zone>()
@@ -43,6 +40,9 @@ object ZoneManager {
     fun stateZone(name: String, world: String): Zone? =
         zones.firstOrNull { it.type == ZoneType.STATE && it.world == world && it.name.equals(name, true) }
 
+    fun commercialZone(name: String, world: String): Zone? =
+        zones.firstOrNull { it.type == ZoneType.COMMERCIAL && it.world == world && it.name.equals(name, true) }
+
     fun zoneById(id: UUID): Zone? = zones.firstOrNull { it.id == id }
 
     fun create(name: String, type: ZoneType, owner: UUID?, world: String): Zone {
@@ -56,26 +56,39 @@ object ZoneManager {
         zone.banners.add(banner)
         bannerIndex[BannerPos(zone.world, banner.x, banner.y, banner.z)] = zone
         save()
+        Bukkit.getPluginManager().callEvent(ZoneChangedEvent(ZoneSnapshot.from(zone), false))
     }
 
     /** @return true if the zone was deleted because its last banner was removed */
     fun removeBanner(zone: Zone, pos: BannerPos): Boolean {
         val banner = zone.bannerAt(pos) ?: return false
+        val previous = ZoneSnapshot.from(zone)
         zone.banners.remove(banner)
         bannerIndex.remove(pos)
         if (zone.banners.isEmpty()) {
             zones.remove(zone)
             save()
+            Bukkit.getPluginManager().callEvent(ZoneChangedEvent(previous, true))
             return true
         }
         save()
+        Bukkit.getPluginManager().callEvent(ZoneChangedEvent(ZoneSnapshot.from(zone), false))
         return false
     }
 
     fun delete(zone: Zone) {
+        val previous = ZoneSnapshot.from(zone)
         zone.banners.forEach { bannerIndex.remove(BannerPos(zone.world, it.x, it.y, it.z)) }
         zones.remove(zone)
         save()
+        Bukkit.getPluginManager().callEvent(ZoneChangedEvent(previous, true))
+    }
+
+    fun updateDetails(zone: Zone, alias: String?, description: String?) {
+        zone.alias = alias
+        zone.description = description
+        save()
+        Bukkit.getPluginManager().callEvent(ZoneChangedEvent(ZoneSnapshot.from(zone), false))
     }
 
     fun maxPolygonZones(player: Player): Int = limit(player, "booking.zone-limit", default = 1)
@@ -97,7 +110,7 @@ object ZoneManager {
     }
 
     fun protectionExpiresAt(zone: Zone): Instant? {
-        if (zone.type == ZoneType.STATE) return null
+        if (zone.type != ZoneType.PLAYER) return null
         val days = ConfigManager.getConfig(Configs.SETTINGS).getInt("booking.protect-days", 30)
         if (days < 0) return null
 
@@ -137,12 +150,43 @@ object ZoneManager {
         zones.forEach { zone ->
             zone.banners.forEach { bannerIndex[BannerPos(zone.world, it.x, it.y, it.z)] = zone }
         }
+        updateMarkerHeights()
+    }
+
+    private fun updateMarkerHeights() {
+        zones.forEach { it.calculateZoneInclusion(zones) }
+        val polygons = zones.filter { it.banners.size >= 2 }
+        polygons.forEach {
+            it.markerHeight = it.banners.maxOf { banner -> banner.y }.toFloat()
+        }
+        repeat(polygons.size) {
+            polygons.forEach { zone ->
+                zone.enclosingZones.forEach { parent ->
+                    val height = maxOf(zone.markerHeight, parent.markerHeight)
+                    zone.markerHeight = height
+                    parent.markerHeight = height
+                }
+            }
+        }
+        polygons.sortedByDescending { de.miraculixx.bmbm.booking.geometry.ZonePolygon.area(it.outline()) }.forEach { zone ->
+            zone.nestingDepth = (zone.enclosingZones.maxOfOrNull { it.nestingDepth } ?: -1) + 1
+        }
+        polygons.forEach { it.markerHeight += it.nestingDepth * 0.1f }
+        zones.filter { it.banners.size == 1 }.forEach { zone ->
+            zone.nestingDepth = 0
+            zone.markerHeight = maxOf(zone.banners.first().y.toFloat(),
+                zone.enclosingZones.maxOfOrNull { it.markerHeight + 0.1f } ?: Float.NEGATIVE_INFINITY)
+        }
     }
 
     fun save() {
+        updateMarkerHeights()
+
         val file = storageFile()
         file.parentFile.mkdirs()
         file.writeText(json.encodeToString(ZoneStorage(zones = zones)))
+
+        zones.forEach { ZoneRenderer.render(it) }
     }
 
     private fun storageFile() = File(PluginManager.dataFolder, "zones.json")

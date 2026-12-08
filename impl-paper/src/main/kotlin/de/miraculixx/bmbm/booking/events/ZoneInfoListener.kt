@@ -37,12 +37,17 @@ class ZoneInfoListener : Listener {
     }
 
     private fun sendInfo(player: Player, zone: Zone, block: Block) {
-        player.sendMessage(msg("zone.info.header", listOf(zone.name)))
-        player.sendMessage(msg(if (zone.type == ZoneType.STATE) "zone.info.type-state" else "zone.info.type-player"))
+        player.sendMessage(msg("zone.info.header", listOf(zone.displayName)))
+        player.sendMessage(msg(when (zone.type) {
+            ZoneType.STATE -> "zone.info.type-state"
+            ZoneType.COMMERCIAL -> "zone.info.type-commercial"
+            ZoneType.PLAYER -> "zone.info.type-player"
+        }))
         zone.owner?.let { owner ->
             val name = Bukkit.getOfflinePlayer(owner).name ?: owner.toString().take(8)
             player.sendMessage(msg("zone.info.owner", listOf(name)))
         }
+        zone.description?.let { player.sendMessage(net.kyori.adventure.text.Component.text(it)) }
         player.sendMessage(msg("zone.info.founded", listOf(dateFormat.format(zone.createdAt))))
         val protectionKey = when {
             zone.type == ZoneType.STATE || ZoneManager.protectionDaysLeft(zone) == Long.MAX_VALUE -> "zone.info.protection-permanent"
