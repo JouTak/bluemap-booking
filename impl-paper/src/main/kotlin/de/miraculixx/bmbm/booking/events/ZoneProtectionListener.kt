@@ -33,6 +33,7 @@ class ZoneProtectionListener : Listener {
         val allowed = when {
             player.hasPermission("booking.admin") -> true
             zone.type == ZoneType.STATE -> player.hasPermission("booking.state.place")
+            zone.type == ZoneType.COMMERCIAL -> player.hasPermission("booking.commercial.place")
             zone.owner == player.uniqueId -> true
             else -> ZoneManager.isBreakableByEveryone(zone)
         }

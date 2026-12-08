@@ -11,7 +11,7 @@ import org.bukkit.DyeColor
 import java.time.Instant
 import java.util.UUID
 
-enum class ZoneType { PLAYER, STATE }
+enum class ZoneType { PLAYER, STATE, COMMERCIAL }
 
 @Serializable
 data class BannerPos(val world: String, val x: Int, val y: Int, val z: Int)

@@ -38,7 +38,11 @@ class ZoneInfoListener : Listener {
 
     private fun sendInfo(player: Player, zone: Zone, block: Block) {
         player.sendMessage(msg("zone.info.header", listOf(zone.name)))
-        player.sendMessage(msg(if (zone.type == ZoneType.STATE) "zone.info.type-state" else "zone.info.type-player"))
+        player.sendMessage(msg(when (zone.type) {
+            ZoneType.STATE -> "zone.info.type-state"
+            ZoneType.COMMERCIAL -> "zone.info.type-commercial"
+            ZoneType.PLAYER -> "zone.info.type-player"
+        }))
         zone.owner?.let { owner ->
             val name = Bukkit.getOfflinePlayer(owner).name ?: owner.toString().take(8)
             player.sendMessage(msg("zone.info.owner", listOf(name)))

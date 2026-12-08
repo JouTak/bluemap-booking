@@ -33,6 +33,7 @@ zone:
   point-limit: "<red>Vous avez atteint votre nombre maximum de marqueurs ponctuels ! <dark_gray>(<gray><input-1></gray>)"
   # Input 1 -> Zone Name
   state-no-permission: "<red>Le nom <white><input-1></white> est réservé aux territoires d'État !"
+  commercial-no-permission: "<red>Le nom <white><input-1></white> est réservé aux zones commerciales !"
   # Input 1 -> Max Length
   name-too-long: "<red>Le nom d'une zone ne peut pas dépasser <input-1> caractères !"
   # Input 1 -> World Name
@@ -42,6 +43,7 @@ zone:
     header: "<dark_gray>──── <white><b><input-1></b></white> ────"
     type-player: "<gray>Type : <white>territoire de joueur"
     type-state: "<gray>Type : <white>territoire d'État"
+    type-commercial: "<gray>Type: <white>zone commerciale"
     # Input 1 -> Owner Name
     owner: "<gray>Propriétaire : <white><input-1>"
     # Input 1 -> Date
@@ -55,6 +57,7 @@ zone:
   detail:
     type-player: "Territoire de joueur"
     type-state: "Territoire d'État"
+    type-commercial: "zone commerciale"
     # Input 1 -> Owner Name
     owner: "Propriétaire : <input-1>"
     # Input 1 -> Date

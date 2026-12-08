@@ -33,6 +33,7 @@ zone:
   point-limit: "<red>У вас уже максимум точечных меток! <dark_gray>(<gray><input-1></gray>)"
   # Input 1 -> Zone Name
   state-no-permission: "<red>Название <white><input-1></white> зарезервировано под государственные территории!"
+  commercial-no-permission: "<red>Название <white><input-1></white> зарезервировано под коммерческие территории!"
   # Input 1 -> Max Length
   name-too-long: "<red>Название зоны не может быть длиннее <input-1> символов!"
   # Input 1 -> World Name
@@ -42,6 +43,7 @@ zone:
     header: "<dark_gray>──── <white><b><input-1></b></white> ────"
     type-player: "<gray>Тип: <white>частная территория"
     type-state: "<gray>Тип: <white>государственная территория"
+    type-commercial: "<gray>Тип: <white>коммерческая территория"
     # Input 1 -> Owner Name
     owner: "<gray>Владелец: <white><input-1>"
     # Input 1 -> Date
@@ -55,6 +57,7 @@ zone:
   detail:
     type-player: "Частная территория"
     type-state: "Государственная территория"
+    type-commercial: "Коммерческая территория"
     # Input 1 -> Owner Name
     owner: "Владелец: <input-1>"
     # Input 1 -> Date

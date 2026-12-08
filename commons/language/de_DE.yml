@@ -33,6 +33,7 @@ zone:
   point-limit: "<red>Du hast bereits die maximale Anzahl an Punkt-Markern! <dark_gray>(<gray><input-1></gray>)"
   # Input 1 -> Zone Name
   state-no-permission: "<red>Der Name <white><input-1></white> ist für Staatsgebiete reserviert!"
+  commercial-no-permission: "<red>Der Name <white><input-1></white> ist für Gewerbegebiete reserviert!"
   # Input 1 -> Max Length
   name-too-long: "<red>Zonennamen dürfen nicht länger als <input-1> Zeichen sein!"
   # Input 1 -> World Name
@@ -42,6 +43,7 @@ zone:
     header: "<dark_gray>──── <white><b><input-1></b></white> ────"
     type-player: "<gray>Typ: <white>Spieler-Territorium"
     type-state: "<gray>Typ: <white>Staatsgebiet"
+    type-commercial: "<gray>Type: <white>Gewerbegebiet"
     # Input 1 -> Owner Name
     owner: "<gray>Besitzer: <white><input-1>"
     # Input 1 -> Date
@@ -55,6 +57,7 @@ zone:
   detail:
     type-player: "Spieler-Territorium"
     type-state: "Staatsgebiet"
+    type-commercial: "Gewerbegebiet"
     # Input 1 -> Owner Name
     owner: "Besitzer: <input-1>"
     # Input 1 -> Date

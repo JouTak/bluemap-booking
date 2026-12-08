@@ -87,10 +87,14 @@ object ZoneRenderer {
 
     private fun buildShape(zone: Zone): Marker {
         val config = ConfigManager.getConfig(Configs.SETTINGS)
-        val styleKey = if (zone.type == ZoneType.STATE) "state" else "player"
-        val fillOpacity = config.getDouble("booking.style.$styleKey.fill-opacity", 0.3).toFloat()
-        val lineOpacity = config.getDouble("booking.style.$styleKey.line-opacity", 0.85).toFloat()
-        val lineWidth = config.getInt("booking.style.$styleKey.line-width", 2)
+        val styleKey = when (zone.type) {
+            ZoneType.STATE -> "state"
+            ZoneType.COMMERCIAL -> "commercial"
+            ZoneType.PLAYER -> "player"
+        }
+        val fillOpacity = config.getDouble("booking.style.$styleKey.fill-opacity", if (zone.type == ZoneType.COMMERCIAL) 0.45 else 0.3).toFloat()
+        val lineOpacity = config.getDouble("booking.style.$styleKey.line-opacity", if (zone.type == ZoneType.COMMERCIAL) 1.0 else 0.85).toFloat()
+        val lineWidth = config.getInt("booking.style.$styleKey.line-width", if (zone.type == ZoneType.COMMERCIAL) 4 else 2)
 
         val points = zone.outline()
         val area = ZonePolygon.area(points).roundToInt()
@@ -108,7 +112,11 @@ object ZoneRenderer {
     }
 
     private fun detailHtml(zone: Zone, area: Int): String {
-        val type = msgString(if (zone.type == ZoneType.STATE) "zone.detail.type-state" else "zone.detail.type-player")
+        val type = msgString(when (zone.type) {
+            ZoneType.STATE -> "zone.detail.type-state"
+            ZoneType.COMMERCIAL -> "zone.detail.type-commercial"
+            ZoneType.PLAYER -> "zone.detail.type-player"
+        })
         val expiresAt = ZoneManager.protectionExpiresAt(zone)
         val protection = if (expiresAt == null){
             msgString("zone.detail.protection-permanent")
